@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b1055">
+<link rel="icon" href="data:,">
 <title>Vibra</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -32,6 +33,7 @@
           <button class="chip on" data-f="all">All</button><button class="chip" data-f="audio">Songs</button><button class="chip" data-f="video">Videos</button><button class="chip" data-f="fav">♥ Favorites</button>
         </div>
         <span id="count" class="count"></span>
+        <span id="storeNote" class="count"></span>
         <button id="clearLib" class="chip">🗑 Clear library</button>
       </div>
       <div id="list" class="list"></div>
@@ -40,10 +42,7 @@
     <section class="pane" id="p-player">
       <div class="stage">
         <div class="art" id="art">
-          <img src="/cd.webp" width="100%" class="disc">
-          <!-- <div class="disc">
-            <span id="artTxt">♪</span>
-          </div> -->
+          <img src="/cd.webp" width="100%" class="disc" >
         </div>
         <h2 id="title">Nothing playing</h2>
         <p id="sub" class="sub">Pick a track from Library</p>
@@ -106,11 +105,11 @@
     </div>
     <div class="transport">
       <div class="btns">
-        <button id="shuf" class="ic" title="Shuffle (S)">🔀</button>
+        <button id="shuf" class="ic" title="Shuffle (S)" aria-pressed="false">🔀</button>
         <button id="prev" class="ic" title="Previous (P)">⏮</button>
         <button id="play" class="play" title="Play / pause">▶</button>
         <button id="next" class="ic" title="Next (N)">⏭</button>
-        <button id="rep" class="ic" title="Repeat">🔁</button>
+        <button id="rep" class="ic" title="Repeat (R)">🔁<span id="repBadge" class="badge"></span></button>
       </div>
       <div class="seek"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
     </div>
@@ -123,8 +122,8 @@
 
 <aside id="vbox" hidden aria-label="Floating video window">
   <div class="vh" id="vdrag" title="Drag to move">
-    <span id="vt">Video</span>
-    <button id="vmin" title="Minimize">–</button>
+    <span class="vlogo">♫</span><span id="vt">Video</span>
+    <button id="vmin" title="Minimize" aria-label="Minimize">–</button>
     <button id="vlisten" title="Listen only">🎧</button>
     <button id="vx" title="Close">✕</button>
   </div>
