@@ -1,4 +1,4 @@
-# Vibra 🎵
+  # Vibra 🎵
 
 **Vibra** is a private, offline-friendly music and video player that runs entirely in your browser. Pick a folder or add files from your device and play them with a 10-band equalizer, sound effects, a live visualizer and a floating video window. Nothing is uploaded to a server — your files never leave your computer.
 

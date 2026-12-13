@@ -1,143 +1,243 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b1055">
-<link rel="icon" href="data:,">
-<title>Vibra</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body data-theme="sunset">
-<div class="bg" aria-hidden="true"></div>
-<div class="app">
-  <header class="top">
-    <div class="logo">vibra</div>
-    <nav class="tabs" role="tablist">
-      <button class="tab on" data-tab="library" role="tab">📚<span class="lbl"> Library</span></button>
-      <button class="tab" data-tab="player" role="tab">🎵<span class="lbl"> Player</span></button>
-      <button class="tab" data-tab="sound" role="tab">🎛<span class="lbl"> Sound</span></button>
-      <button class="tab" data-tab="fx" role="tab">✨<span class="lbl"> Effects</span></button>
-    </nav>
-    <div class="hdr-add">
-      <label class="btn" for="folder" title="Choose a folder">📁<span class="lbl"> Folder</span></label>
-      <label class="btn alt" for="files" title="Add files">＋<span class="lbl"> Files</span></label>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#2b1055" />
+    <link rel="icon" href="data:," />
+    <title>Vibra</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-theme="sunset">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="app">
+      <header class="top">
+        <div class="logo">vibra</div>
+        <nav class="tabs" role="tablist">
+          <button class="tab on" data-tab="library" role="tab">
+            📚<span class="lbl"> Library</span>
+          </button>
+          <button class="tab" data-tab="player" role="tab">
+            🎵<span class="lbl"> Player</span>
+          </button>
+          <button class="tab" data-tab="sound" role="tab">
+            🎛<span class="lbl"> Sound</span>
+          </button>
+          <button class="tab" data-tab="fx" role="tab">
+            ✨<span class="lbl"> Effects</span>
+          </button>
+        </nav>
+        <div class="hdr-add">
+          <label class="btn" for="folder" title="Choose a folder"
+            >📁<span class="lbl"> Folder</span></label
+          >
+          <label class="btn alt" for="files" title="Add files"
+            >＋<span class="lbl"> Files</span></label
+          >
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="pane on" id="p-library">
+          <div class="lib-tools">
+            <input
+              id="q"
+              type="search"
+              placeholder="Search tracks…"
+              aria-label="Search tracks"
+            />
+            <div class="chips" id="filters">
+              <button class="chip on" data-f="all">All</button
+              ><button class="chip" data-f="audio">Songs</button
+              ><button class="chip" data-f="video">Videos</button
+              ><button class="chip" data-f="fav">♥ Favorites</button>
+            </div>
+            <span id="count" class="count"></span>
+            <span id="storeNote" class="count"></span>
+            <button id="clearLib" class="chip">🗑 Clear library</button>
+          </div>
+          <div id="list" class="list"></div>
+        </section>
+
+        <section class="pane" id="p-player">
+          <div class="stage">
+            <div class="art" id="art">
+              <img src="/cd.webp" width="100%" class="disc" />
+            </div>
+            <h2 id="title">Nothing playing</h2>
+            <p id="sub" class="sub">Pick a track from Library</p>
+            <canvas id="viz" aria-label="Sound visualizer"></canvas>
+            <div class="mode" id="mode" hidden>
+              <button id="modeBtn" class="chip">🎧 Listen only</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" id="p-sound">
+          <div class="grid2">
+            <div class="card">
+              <h3>Presets</h3>
+              <div class="chips" id="presets"></div>
+              <button id="resetSnd" class="chip">↺ Reset sound</button>
+              <div id="eq" class="eq"></div>
+            </div>
+            <div class="card">
+              <h3>Effects</h3>
+              <label class="row2"
+                >Deep bass
+                <input id="bass" type="range" min="0" max="10" value="0"
+              /></label>
+              <label class="row2"
+                >Room reverb
+                <input id="rev" type="range" min="0" max="100" value="0"
+              /></label>
+              <label class="row2"
+                >Stereo width
+                <input id="wid" type="range" min="0" max="100" value="0"
+              /></label>
+              <label class="row2"
+                >Loudness leveler <input id="lev" type="checkbox" class="sw"
+              /></label>
+              <label class="row2"
+                >Speed
+                <select id="speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1">1×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+              </label>
+              <label class="row2"
+                >Sleep timer
+                <select id="sleep">
+                  <option value="0">Off</option>
+                  <option value="5">5 min</option>
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                  <option value="60">1 hour</option>
+                </select>
+              </label>
+              <p id="sleepStatus" class="sub">Timer off</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" id="p-fx">
+          <div class="grid2">
+            <div class="card">
+              <h3>Color theme</h3>
+              <div class="chips" id="themes"></div>
+            </div>
+            <div class="card">
+              <h3>Visualizer</h3>
+              <div class="chips" id="vizs"></div>
+            </div>
+            <div class="card">
+              <h3>Sounds</h3>
+              <label class="row2"
+                >Button click sounds
+                <input id="uiSnd" type="checkbox" class="sw"
+              /></label>
+              <p class="sub">
+                Small sound and animation feedback when you tap buttons and
+                start tracks.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="bar">
+        <div class="np">
+          <div class="thumb" id="thumb">♪</div>
+          <div class="meta">
+            <b id="bTitle">—</b><small id="bSub">Choose a track</small>
+          </div>
+          <button id="fav" class="ic" title="Favorite (L)">♡</button>
+        </div>
+        <div class="transport">
+          <div class="btns">
+            <button
+              id="shuf"
+              class="ic"
+              title="Shuffle (S)"
+              aria-pressed="false"
+            >
+              🔀
+            </button>
+            <button id="prev" class="ic" title="Previous (P)">⏮</button>
+            <button id="play" class="play" title="Play / pause">▶</button>
+            <button id="next" class="ic" title="Next (N)">⏭</button>
+            <button id="rep" class="ic" title="Repeat (R)">
+              🔁<span id="repBadge" class="badge"></span>
+            </button>
+          </div>
+          <div class="seek">
+            <span id="cur">0:00</span
+            ><input
+              id="seek"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Seek"
+            /><span id="dur">0:00</span>
+          </div>
+        </div>
+        <div class="extra">
+          <button id="vidBtn" class="ic" title="Show or hide video window (V)">
+            🎬
+          </button>
+          <span class="vl">🔊</span
+          ><input
+            id="vol"
+            type="range"
+            min="0"
+            max="1"
+            step=".01"
+            value=".9"
+            aria-label="Volume"
+          />
+        </div>
+      </footer>
     </div>
-  </header>
 
-  <main class="main">
-    <section class="pane on" id="p-library">
-      <div class="lib-tools">
-        <input id="q" type="search" placeholder="Search tracks…" aria-label="Search tracks">
-        <div class="chips" id="filters">
-          <button class="chip on" data-f="all">All</button><button class="chip" data-f="audio">Songs</button><button class="chip" data-f="video">Videos</button><button class="chip" data-f="fav">♥ Favorites</button>
-        </div>
-        <span id="count" class="count"></span>
-        <span id="storeNote" class="count"></span>
-        <button id="clearLib" class="chip">🗑 Clear library</button>
+    <aside id="vbox" hidden aria-label="Floating video window">
+      <div class="vh" id="vdrag" title="Drag to move">
+        <span class="vlogo">♫</span><span id="vt">Video</span>
+        <button id="vmin" title="Minimize" aria-label="Minimize">–</button>
+        <button id="vlisten" title="Listen only">🎧</button>
+        <button id="vx" title="Close">✕</button>
       </div>
-      <div id="list" class="list"></div>
-    </section>
-
-    <section class="pane" id="p-player">
-      <div class="stage">
-        <div class="art" id="art">
-          <img src="/cd.webp" width="100%" class="disc" >
-        </div>
-        <h2 id="title">Nothing playing</h2>
-        <p id="sub" class="sub">Pick a track from Library</p>
-        <canvas id="viz" aria-label="Sound visualizer"></canvas>
-        <div class="mode" id="mode" hidden>
-          <button id="modeBtn" class="chip">🎧 Listen only</button>
-        </div>
+      <video id="v" playsinline controls preload="metadata"></video>
+      <div class="vf">
+        <input
+          id="vsz"
+          type="range"
+          min="200"
+          max="900"
+          value="360"
+          aria-label="Video size"
+        />
+        <span class="grip" id="grip" title="Drag to resize">⤡</span>
       </div>
-    </section>
+    </aside>
 
-    <section class="pane" id="p-sound">
-      <div class="grid2">
-        <div class="card">
-          <h3>Presets</h3>
-          <div class="chips" id="presets"></div>
-          <button id="resetSnd" class="chip">↺ Reset sound</button>
-          <div id="eq" class="eq"></div>
-        </div>
-        <div class="card">
-          <h3>Effects</h3>
-          <label class="row2">Deep bass <input id="bass" type="range" min="0" max="10" value="0"></label>
-          <label class="row2">Room reverb <input id="rev" type="range" min="0" max="100" value="0"></label>
-          <label class="row2">Stereo width <input id="wid" type="range" min="0" max="100" value="0"></label>
-          <label class="row2">Loudness leveler <input id="lev" type="checkbox" class="sw"></label>
-          <label class="row2">Speed
-            <select id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-          </label>
-          <label class="row2">Sleep timer
-            <select id="sleep"><option value="0">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select>
-          </label>
-          <p id="sleepStatus" class="sub">Timer off</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="pane" id="p-fx">
-      <div class="grid2">
-        <div class="card">
-          <h3>Color theme</h3>
-          <div class="chips" id="themes"></div>
-        </div>
-        <div class="card">
-          <h3>Visualizer</h3>
-          <div class="chips" id="vizs"></div>
-        </div>
-        <div class="card">
-          <h3>Sounds</h3>
-          <label class="row2">Button click sounds <input id="uiSnd" type="checkbox" class="sw"></label>
-          <p class="sub">Small sound and animation feedback when you tap buttons and start tracks.</p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="bar">
-    <div class="np">
-      <div class="thumb" id="thumb">♪</div>
-      <div class="meta"><b id="bTitle">—</b><small id="bSub">Choose a track</small></div>
-      <button id="fav" class="ic" title="Favorite (L)">♡</button>
-    </div>
-    <div class="transport">
-      <div class="btns">
-        <button id="shuf" class="ic" title="Shuffle (S)" aria-pressed="false">🔀</button>
-        <button id="prev" class="ic" title="Previous (P)">⏮</button>
-        <button id="play" class="play" title="Play / pause">▶</button>
-        <button id="next" class="ic" title="Next (N)">⏭</button>
-        <button id="rep" class="ic" title="Repeat (R)">🔁<span id="repBadge" class="badge"></span></button>
-      </div>
-      <div class="seek"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
-    </div>
-    <div class="extra">
-      <button id="vidBtn" class="ic" title="Show or hide video window (V)">🎬</button>
-      <span class="vl">🔊</span><input id="vol" type="range" min="0" max="1" step=".01" value=".9" aria-label="Volume">
-    </div>
-  </footer>
-</div>
-
-<aside id="vbox" hidden aria-label="Floating video window">
-  <div class="vh" id="vdrag" title="Drag to move">
-    <span class="vlogo">♫</span><span id="vt">Video</span>
-    <button id="vmin" title="Minimize" aria-label="Minimize">–</button>
-    <button id="vlisten" title="Listen only">🎧</button>
-    <button id="vx" title="Close">✕</button>
-  </div>
-  <video id="v" playsinline controls preload="metadata"></video>
-  <div class="vf">
-    <input id="vsz" type="range" min="200" max="900" value="360" aria-label="Video size">
-    <span class="grip" id="grip" title="Drag to resize">⤡</span>
-  </div>
-</aside>
-
-<audio id="a" preload="metadata"></audio>
-<input id="folder" type="file" webkitdirectory directory multiple hidden>
-<input id="files" type="file" multiple hidden accept="audio/*,video/mp4,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.mp4">
-<div id="toast" role="status"></div>
-<script src="script.js"></script>
-</body>
+    <audio id="a" preload="metadata"></audio>
+    <input id="folder" type="file" webkitdirectory directory multiple hidden />
+    <input
+      id="files"
+      type="file"
+      multiple
+      hidden
+      accept="audio/*,video/mp4,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.mp4"
+    />
+    <div id="toast" role="status"></div>
+    <script src="script.js"></script>
+  </body>
 </html>
