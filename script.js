@@ -198,7 +198,12 @@ function init() {
   if (ctx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
-  ctx = new AC();
+  // FIX 1: bigger audio buffer = no crackling while video is decoding
+  try {
+    ctx = new AC({ latencyHint: "playback" });
+  } catch {
+    ctx = new AC();
+  }
   const eq = BANDS.map((f, i) => {
     const b = ctx.createBiquadFilter();
     b.type =
@@ -237,7 +242,8 @@ function init() {
     an = ctx.createAnalyser();
   an.fftSize = 128;
   an.smoothingTimeConstant = 0.82;
-  const len = ctx.sampleRate * 2,
+  // FIX 2: shorter reverb tail (1.2s instead of 2s) = less CPU
+  const len = Math.floor(ctx.sampleRate * 1.2),
     buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let c = 0; c < 2; c++) {
     const d = buf.getChannelData(c);
@@ -257,18 +263,43 @@ function init() {
   mg.connect(comp);
   comp.connect(dry);
   dry.connect(master);
-  comp.connect(conv);
+  // comp -> conv is connected only when reverb > 0 (see fx())
   conv.connect(wet);
   wet.connect(master);
   master.connect(lim);
   lim.connect(an);
   an.connect(ctx.destination);
   [A, V].forEach((m) => ctx.createMediaElementSource(m).connect(gIn));
-  G = { pre: gIn, eq, bass, LL, RR, LR, RL, comp, wet, master, an };
+  G = {
+    pre: gIn,
+    eq,
+    bass,
+    LL,
+    RR,
+    LR,
+    RL,
+    comp,
+    conv,
+    wet,
+    master,
+    an,
+    revOn: false,
+  };
   fx();
 }
 function fx() {
   if (!G) return;
+  // FIX 2: run the reverb convolver only when it is actually needed
+  const wantRev = +$("#rev").value > 0;
+  if (wantRev && !G.revOn) {
+    G.comp.connect(G.conv);
+    G.revOn = true;
+  } else if (!wantRev && G.revOn) {
+    try {
+      G.comp.disconnect(G.conv);
+    } catch {}
+    G.revOn = false;
+  }
   eqIn.forEach((r, i) => (G.eq[i].gain.value = +r.value));
   G.bass.gain.value = +$("#bass").value;
   G.wet.gain.value = +$("#rev").value / 140;
@@ -337,13 +368,22 @@ function sizeViz() {
   cv.height = Math.round(h * d);
   cx.setTransform(d, 0, 0, d, 0, 0);
 }
+let lastDraw = 0;
 function draw(t) {
   requestAnimationFrame(draw);
+  // FIX 4: limit visualizer to ~30 fps
+  if (t - lastDraw < 33) return;
+  lastDraw = t;
   const w = cv.clientWidth,
     h = cv.clientHeight;
   if (!w || !h) return;
   if (cv.width !== Math.round(w * dpr()) || cv.height !== Math.round(h * dpr()))
     sizeViz();
+  // while a video plays, draw the visualizer less often (~15 fps) to keep video smooth
+  if (cur >= 0 && isVid(songs[cur]) && !V.paused) {
+    if (t - (draw.v || 0) < 66) return;
+    draw.v = t;
+  }
   if (G) {
     G.an.getByteFrequencyData(fq);
     G.an.getByteTimeDomainData(td);
@@ -356,7 +396,12 @@ function draw(t) {
   let s = 0;
   for (let i = 0; i < N; i++) s += fq[i];
   const lvl = s / N / 255;
-  document.documentElement.style.setProperty("--lvl", lvl.toFixed(3));
+  // only touch CSS when the value changes enough (avoids needless repaints)
+  const L = +lvl.toFixed(2);
+  if (L !== draw.l) {
+    draw.l = L;
+    document.documentElement.style.setProperty("--lvl", L);
+  }
   cx.clearRect(0, 0, w, h);
   const [c1, c2, c3] = pal,
     v = (i) => fq[Math.min(N - 1, i)] / 255,
@@ -392,18 +437,21 @@ function draw(t) {
       break;
     }
     case "wave": {
-      cx.lineWidth = 3.5;
-      cx.strokeStyle = c3;
-      cx.shadowBlur = 14;
-      cx.shadowColor = c1;
       cx.beginPath();
       for (let i = 0; i < td.length; i++) {
         const x = (i / (td.length - 1)) * w,
           y = (td[i] / 255) * h;
         i ? cx.lineTo(x, y) : cx.moveTo(x, y);
       }
+      // cheap glow: a wide faint line under the main line (no shadowBlur)
+      cx.lineWidth = 10;
+      cx.globalAlpha = 0.25;
+      cx.strokeStyle = c1;
       cx.stroke();
-      cx.shadowBlur = 0;
+      cx.lineWidth = 3.5;
+      cx.globalAlpha = 1;
+      cx.strokeStyle = c3;
+      cx.stroke();
       break;
     }
     case "area": {
@@ -439,11 +487,11 @@ function draw(t) {
       cx.lineWidth = 3;
       for (let i = 0; i < N; i++) {
         const a = (i / N) * Math.PI * 2 + t / 3000,
-          L = r + v(i) * r * 0.7;
+          L2 = r + v(i) * r * 0.7;
         cx.strokeStyle = i % 2 ? c2 : c1;
         cx.beginPath();
         cx.moveTo(cxp + Math.cos(a) * r, cyp + Math.sin(a) * r);
-        cx.lineTo(cxp + Math.cos(a) * L, cyp + Math.sin(a) * L);
+        cx.lineTo(cxp + Math.cos(a) * L2, cyp + Math.sin(a) * L2);
         cx.stroke();
       }
       break;

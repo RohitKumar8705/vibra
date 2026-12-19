@@ -85,23 +85,23 @@ button:active {
   outline: 3px solid var(--ac3);
   outline-offset: 2px;
 }
+/* FIX 3: no heavy blur filter, no oversized layer */
 .bg {
   position: fixed;
-  inset: -25%;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
-  filter: blur(50px);
-  opacity: calc(0.55 + var(--lvl) * 1.6);
+  opacity: calc(0.55 + var(--lvl) * 1.2);
   background:
     radial-gradient(
       circle at 20% 25%,
       color-mix(in srgb, var(--ac) 55%, transparent),
-      transparent 42%
+      transparent 55%
     ),
     radial-gradient(
       circle at 80% 70%,
       color-mix(in srgb, var(--ac2) 60%, transparent),
-      transparent 45%
+      transparent 55%
     );
 }
 .app {
@@ -641,7 +641,7 @@ body.playing .thumb {
 .vl {
   font-size: 16px;
 }
-/* floating video window */
+/* floating video window (backdrop blur removed: it is 92% opaque anyway) */
 #vbox {
   position: fixed;
   left: 0;
@@ -654,7 +654,6 @@ body.playing .thumb {
   border-radius: 16px;
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
   overflow: hidden;
-  backdrop-filter: blur(16px);
 }
 #vbox.min #v,
 #vbox.min .vf {
