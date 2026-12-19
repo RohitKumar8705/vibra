@@ -766,7 +766,7 @@ function setCurrent(i, start) {
   $("#sub").textContent = kind + " · " + extOf(f);
   $("#bTitle").textContent = nameOf(f);
   $("#bSub").textContent = kind;
-  $("#thumb").textContent = vid ? "▣" : "♪";
+  $("#thumb").textContent = vid ? "♪" : "♪";
   $("#vt").textContent = nameOf(f);
   if ("mediaSession" in navigator && window.MediaMetadata)
     navigator.mediaSession.metadata = new MediaMetadata({
